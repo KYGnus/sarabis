@@ -1,0 +1,14 @@
+venv
+.venv
+.git
+__pycache__
+*.pyc
+.env
+settings.py*
+data
+*.bak
+*.before-*
+templates.bak
+*.pem
+*.key
+id_rsa*

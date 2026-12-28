@@ -1,0 +1,16 @@
+services:
+  sarabis:
+    build: .
+    image: sarabis:latest
+    user: "${HOST_UID}:${HOST_GID}"
+    env_file: .env
+    ports:
+      - "127.0.0.1:5005:5005"   # reachable from this computer only
+    volumes:
+      - ./settings.py:/app/settings.py:ro
+      - ./data:${DATA_DIR}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
