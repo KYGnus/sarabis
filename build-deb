@@ -1,0 +1,166 @@
+#!/usr/bin/env bash
+# build-deb.sh — one-step .deb builder for Sarabis
+# Usage: ./build-deb.sh [--version 1.1.0] [--arch all]
+set -euo pipefail
+
+# ---------- config ----------
+APP_NAME="sarabis"
+VERSION="2.0.0"
+REVISION="1"
+ARCH="all"                     # python + venv is arch-independent
+MAINTAINER="Sarabis <you@example.com>"
+DESCRIPTION="Sarabis Security Analyzer - remote Linux/Windows security auditing"
+HOMEPAGE="https://example.com/sarabis"
+DEPENDS="python3, python3-venv, openssh-client, smartmontools, iproute2, procps, util-linux"
+
+# ---------- parse args ----------
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --version) VERSION="$2"; shift 2 ;;
+    --arch)    ARCH="$2"; shift 2 ;;
+    -h|--help) echo "Usage: $0 [--version X.Y.Z] [--arch all|amd64|armhf]"; exit 0 ;;
+    *) echo "Unknown arg: $1"; exit 1 ;;
+  esac
+done
+
+# ---------- paths ----------
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VENV_DIR="$ROOT_DIR/venv"
+APP_SRC="$ROOT_DIR/app"
+BUILD_DIR="$ROOT_DIR/dist/build_${APP_NAME}"
+PKG_DIR="$BUILD_DIR/${APP_NAME}_${VERSION}-${REVISION}_${ARCH}"
+OUT_DIR="$ROOT_DIR/dist"
+
+if [[ ! -d "$APP_SRC" ]]; then
+  echo "ERROR: $APP_SRC not found. Run from project root." >&2; exit 1
+fi
+if [[ ! -d "$VENV_DIR" ]]; then
+  echo "ERROR: $VENV_DIR not found. Create it with: python3 -m venv venv && venv/bin/pip install -r requirements.txt" >&2; exit 1
+fi
+if ! command -v dpkg-deb >/dev/null; then
+  echo "ERROR: dpkg-deb not found. Install dpkg (Debian/Ubuntu)." >&2; exit 1
+fi
+
+echo "==> Building $APP_NAME $VERSION-$REVISION ($ARCH)"
+
+# ---------- clean ----------
+rm -rf "$PKG_DIR"
+mkdir -p "$PKG_DIR/DEBIAN"
+
+# ---------- install app files ----------
+echo "==> Copying application files"
+mkdir -p "$PKG_DIR/opt/$APP_NAME"
+cp -r "$APP_SRC" "$PKG_DIR/opt/$APP_NAME/app"
+cp -r "$VENV_DIR" "$PKG_DIR/opt/$APP_NAME/venv"
+# strip caches and pyc to shrink the package
+find "$PKG_DIR/opt/$APP_NAME" -type d -name '__pycache__' -prune -exec rm -rf {} + 2>/dev/null || true
+find "$PKG_DIR/opt/$APP_NAME" -type f -name '*.pyc' -delete 2>/dev/null || true
+
+# ---------- launcher ----------
+echo "==> Installing launcher"
+mkdir -p "$PKG_DIR/usr/bin"
+cat > "$PKG_DIR/usr/bin/${APP_NAME}" <<'EOF'
+#!/usr/bin/env bash
+# Sarabis launcher
+set -euo pipefail
+APP_DIR="/opt/sarabis"
+export SARABI_BIND="${SARABI_BIND:-127.0.0.1}"
+export PATH="$APP_DIR/venv/bin:$PATH"
+cd "$APP_DIR/app"
+exec "$APP_DIR/venv/bin/python" main.py "$@"
+EOF
+chmod 0755 "$PKG_DIR/usr/bin/${APP_NAME}"
+
+# ---------- systemd service ----------
+echo "==> Installing systemd unit"
+mkdir -p "$PKG_DIR/lib/systemd/system"
+cat > "$PKG_DIR/lib/systemd/system/${APP_NAME}.service" <<EOF
+[Unit]
+Description=$DESCRIPTION
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/$APP_NAME/app
+Environment=SARABI_BIND=127.0.0.1
+ExecStart=/opt/$APP_NAME/venv/bin/python main.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+# ---------- desktop entry (optional) ----------
+mkdir -p "$PKG_DIR/usr/share/applications"
+cat > "$PKG_DIR/usr/share/applications/${APP_NAME}.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Sarabis Security Analyzer
+Comment=$DESCRIPTION
+Exec=${APP_NAME}
+Terminal=true
+Categories=System;Security;
+EOF
+
+# ---------- control file ----------
+echo "==> Writing DEBIAN/control"
+INSTALLED_SIZE=$(du -sk "$PKG_DIR" | awk '{print $1}')
+cat > "$PKG_DIR/DEBIAN/control" <<EOF
+Package: $APP_NAME
+Version: $VERSION-$REVISION
+Section: admin
+Priority: optional
+Architecture: $ARCH
+Depends: $DEPENDS
+Installed-Size: $INSTALLED_SIZE
+Maintainer: $MAINTAINER
+Homepage: $HOMEPAGE
+Description: $DESCRIPTION
+ Sarabis is a read-only security analyzer that connects over SSH to
+ Linux and Windows targets and produces JSON/HTML reports covering
+ CVEs, open ports, services, processes, kernel modules, software,
+ users, hardening and disk health.
+EOF
+
+# ---------- postinst ----------
+cat > "$PKG_DIR/DEBIAN/postinst" <<'EOF'
+#!/bin/sh
+set -e
+systemctl daemon-reload 2>/dev/null || true
+systemctl enable sarabis.service 2>/dev/null || true
+echo "Sarabis installed. Start with: systemctl start sarabis"
+echo "Then open: http://127.0.0.1:5005"
+EOF
+chmod 0755 "$PKG_DIR/DEBIAN/postinst"
+
+# ---------- prerm ----------
+cat > "$PKG_DIR/DEBIAN/prerm" <<'EOF'
+#!/bin/sh
+set -e
+systemctl stop sarabis.service 2>/dev/null || true
+systemctl disable sarabis.service 2>/dev/null || true
+EOF
+chmod 0755 "$PKG_DIR/DEBIAN/prerm"
+
+# ---------- postrm ----------
+cat > "$PKG_DIR/DEBIAN/postrm" <<'EOF'
+#!/bin/sh
+set -e
+systemctl daemon-reload 2>/dev/null || true
+EOF
+chmod 0755 "$PKG_DIR/DEBIAN/postrm"
+
+# ---------- build ----------
+echo "==> Building package"
+mkdir -p "$OUT_DIR"
+DEB_FILE="$OUT_DIR/${APP_NAME}_${VERSION}-${REVISION}_${ARCH}.deb"
+dpkg-deb --build --root-owner-group "$PKG_DIR" "$DEB_FILE"
+
+echo "==> Done: $DEB_FILE"
+ls -lh "$DEB_FILE"
+echo
+echo "Install with:  sudo dpkg -i $DEB_FILE"
+echo "Fix deps with: sudo apt-get -f install"
