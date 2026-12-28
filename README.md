@@ -3,7 +3,7 @@
 **A Comprehensive Remote System Security Analysis Platform**
 
 <div align="center">
-  <img src="./images/sarabis1.png" width="30%" alt="Dashboard"/>
+  <img src="./images/sarabis.png" width="30%" alt="Dashboard"/>
   <img src="./images/sarabis2.png" width="30%" alt="Security Analysis"/>
   <img src="./images/sarabis3.png" width="30%" alt="Process Monitoring"/>
   <br/>
