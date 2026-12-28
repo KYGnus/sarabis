@@ -21,7 +21,7 @@ from io import StringIO
 
 
 app = Flask(__name__)
-app.secret_key = 'Sarabi Security'
+app.secret_key = os.environ.get('SARABI_SECRET_KEY') or os.urandom(32)
 
 # Load configuration from settings.py
 app.config.update(
@@ -67,12 +67,11 @@ class User(UserMixin):
         self.role = role
 
 
-# Default user: admin / admin
 users = {
     1: User(
         1,
-        'admin',
-        bcrypt.generate_password_hash('admin').decode('utf-8'),
+        settings.ADMIN_USERNAME,
+        bcrypt.generate_password_hash(settings.ADMIN_PASSWORD).decode('utf-8'),
         'admin'
     )
 }
@@ -241,7 +240,7 @@ def run_command(cmd, timeout=60):
             errors='ignore'
         )
 
-        if error:
+        if error and not output.strip():
             return f"ERROR: {error}"
 
         return output.strip()
@@ -303,6 +302,7 @@ class CVEDatabase:
                 'pubStartDate': (
                     datetime.now() - timedelta(days=30)
                 ).isoformat() + 'Z',
+                'pubEndDate': datetime.now().isoformat() + 'Z',
                 'resultsPerPage': 2000
             }
 
@@ -410,7 +410,7 @@ def scan_vulnerabilities():
         "|| rpm -qa 2>/dev/null"
     )
 
-    if "ERROR" in packages_output:
+    if packages_output.startswith("ERROR"):
         return {'error': packages_output}
 
     cve_db.update()
@@ -785,7 +785,7 @@ def scan_ports():
 
     output = run_command("ss -tulnpH")
 
-    if not output or "ERROR" in output:
+    if not output or output.startswith("ERROR"):
         return {"error": output}
 
     seen = set()
@@ -818,7 +818,7 @@ def scan_ports():
             )
         )
 
-        if port in SUSPICIOUS_PORTS:
+        if port in SUSPICIOUS_PORTS and port not in COMMON_LEGITIMATE_PORTS:
 
             category = "Suspicious"
             risk = "Critical"
@@ -1046,7 +1046,7 @@ def analyze_services():
         "--no-legend"
     )
 
-    if "ERROR" in output:
+    if output.startswith("ERROR"):
         return {"error": output}
 
     for line in output.splitlines():
@@ -1276,7 +1276,7 @@ def analyze_processes():
         "ps auxww --sort=-%cpu"
     )
 
-    if "ERROR" in output:
+    if output.startswith("ERROR"):
         return {"error": output}
 
     for line in output.splitlines()[1:]:
@@ -1537,7 +1537,7 @@ def analyze_kernel_modules():
 
     output = run_command("lsmod")
 
-    if "ERROR" in output:
+    if output.startswith("ERROR"):
         return {"error": output}
 
     modules = []
@@ -2078,7 +2078,7 @@ def analyze_users():
         "getent passwd | grep -v '^\\s*$'"
     )
 
-    if "ERROR" in users_output:
+    if users_output.startswith("ERROR"):
         return {'error': users_output}
 
     sudo_output = run_command(
@@ -2370,7 +2370,7 @@ def check_system_hardening():
 
         status = 'warning'
 
-        if "ERROR" not in result:
+        if not result.startswith("ERROR"):
 
             if result == check['expected']:
 
@@ -4166,6 +4166,12 @@ def api_analysis():
 # MAIN
 # ===================================================================
 
+import enterprise
+enterprise.register(globals())
+
+import saved_reports
+saved_reports.register(app)
+
 if __name__ == '__main__':
 
     logging.basicConfig(
@@ -4204,8 +4210,8 @@ if __name__ == '__main__':
     try:
 
         app.run(
-            host='0.0.0.0',
-            port=8080,
+            host=os.environ.get('SARABI_BIND', '127.0.0.1'),
+            port=5005,
             debug=True
         )
 

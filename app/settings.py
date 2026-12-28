@@ -10,7 +10,7 @@ PERMANENT_SESSION_LIFETIME = 3600
 MAX_CONTENT_LENGTH = 16 * 1024 * 1024
 
 # SSH Configuration
-SSH_HOST = "192.168.1.100"
+SSH_HOST = "192.168.1.108"
 SSH_PORT = 22
 SSH_USERNAME = "koosha"
 SSH_PASSWORD = "K102030k"
@@ -52,3 +52,6 @@ if not os.path.exists(LOG_DIR):
         print(f"Creation of directory '{LOG_DIR}' failed: {error}")
 else:
     print(f"Directory '{LOG_DIR}' already exists")
+
+ADMIN_USERNAME = 'admin'
+ADMIN_PASSWORD = 'admin'
