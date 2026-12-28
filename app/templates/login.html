@@ -1,202 +1,374 @@
-
 <!DOCTYPE html>
-<html dir="ltr" lang="en">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign In - sarabis Analyzer</title>
-    <style>
-        :root {
-            --glass-background: rgba(255, 255, 255, 0.07);
-            --glass-border: rgba(255, 255, 255, 0.12);
-            --glass-blur: blur(30px);
-            --text-primary: #ffffff;
-            --text-secondary: rgba(255, 255, 255, 0.55);
-            --input-bg: rgba(0, 0, 0, 0.25);
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sarabis Enterprise Console — Sign In</title>
+  <style>
+    :root {
+      --rh-red: #EE0000;
+      --rh-red-hover: #A30000;
+      --rh-black: #0F0F0F;
+      --rh-dark-card: #1B1B1B;
+      --rh-input-bg: #262626;
+      --rh-border: #3C3F42;
+      --rh-text-primary: #FFFFFF;
+      --rh-text-secondary: #B8BBBE;
+      --rh-focus-ring: #EE0000;
+    }
 
-        * { 
-            margin: 0; 
-            padding: 0; 
-            box-sizing: border-box; 
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
-            /* Apple visionOS Spatial Background Setup */
-            background-image: 
-                linear-gradient(to bottom, rgba(16, 20, 30, 0.4) 0%, rgba(8, 10, 15, 0.75) 100%),
-                url('../static/Minimalist\ Desktop\ Wallpaper_20260514_160948_0000.png');
-            background-size: cover;
-            background-position: center center;
-            background-attachment: fixed;
-            background-repeat: no-repeat;
-            min-height: 100vh; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            padding: 20px;
-            color: var(--text-primary);
-        }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--rh-black);
+      background-image:
+        radial-gradient(circle at 85% 15%, rgba(238, 0, 0, 0.14) 0%, transparent 45%),
+        linear-gradient(135deg, #0a0a0a 0%, #171717 100%);
+      color: var(--rh-text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
 
-        /* Spatial Glass Pod Container */
-        .container { 
-            background: var(--glass-background); 
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            padding: 40px; 
-            border-radius: 28px; 
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4), 
-                        inset 0 1px 1px rgba(255, 255, 255, 0.1); 
-            width: 100%; 
-            max-width: 30%; 
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
+    .login-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 960px;
+      width: 100%;
+      background-color: var(--rh-dark-card);
+      border: 1px solid var(--rh-border);
+      border-top: 4px solid var(--rh-red);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
 
-        /* Subtle hover effect simulation */
-        .container:hover {
-            transform: scale(1.01) translateY(-2px);
-        }
+    .login-form-section {
+      padding: 3rem 2.75rem;
+    }
 
-        .icon { 
-            text-align: center; 
-            font-size: 52px; 
-            margin-bottom: 12px; 
-            filter: drop-shadow(0 4px 12px rgba(255, 255, 255, 0.1));
-        }
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
 
-        h1 { 
-            text-align: center; 
-            font-size: 26px;
-            font-weight: 600; 
-            letter-spacing: -0.5px;
-            margin-bottom: 6px; 
-        }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      background-color: var(--rh-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #fff;
+    }
 
-        .subtitle { 
-            text-align: center; 
-            color: var(--text-secondary); 
-            margin-bottom: 32px; 
-            font-size: 14px; 
-            font-weight: 400;
-        }
+    .brand-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
 
-        .form-group { 
-            margin-bottom: 22px; 
-        }
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
 
-        label { 
-            display: block; 
-            margin-bottom: 8px; 
-            color: var(--text-primary); 
-            font-size: 13px;
-            font-weight: 500; 
-            padding-left: 4px;
-        }
+    .subtitle {
+      color: var(--rh-text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
 
-        /* Translucent Vision Pro Input fields */
-        input { 
-            width: 100%; 
-            padding: 14px 16px; 
-            background: var(--input-bg);
-            border: 1px solid rgba(255, 255, 255, 0.08); 
-            border-radius: 14px; 
-            font-size: 15px; 
-            color: var(--text-primary);
-            transition: all 0.2s ease; 
-        }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
 
-        input::placeholder {
-            color: rgba(255, 255, 255, 0.25);
-        }
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.45rem;
+      color: var(--rh-text-primary);
+    }
 
-        input:focus { 
-            border-color: rgba(255, 255, 255, 0.3); 
-            background: rgba(0, 0, 0, 0.35);
-            outline: none; 
-            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
-        }
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      background-color: var(--rh-input-bg);
+      border: 1px solid var(--rh-border);
+      border-bottom: 2px solid #6A6E73;
+      color: var(--rh-text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
 
-        /* High contrast physical capsule button */
-        .btn { 
-            width: 100%; 
-            padding: 14px; 
-            background: #ffffff; 
-            color: #000000; 
-            border: none; 
-            border-radius: 30px; 
-            font-size: 16px; 
-            font-weight: 600;
-            cursor: pointer; 
-            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.15);
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); 
-            margin-top: 10px;
-        }
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      background-color: #2E2E2E;
+      border-color: var(--rh-border);
+      border-bottom: 2px solid var(--rh-focus-ring);
+    }
 
-        .btn:hover { 
-            background: rgba(255, 255, 255, 0.9);
-            transform: scale(1.02);
-        }
-        
-        .btn:active {
-            transform: scale(0.98);
-        }
+    .form-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      margin-bottom: 1.75rem;
+    }
 
-        /* Error Flash Banners */
-        .error { 
-            background: rgba(255, 59, 48, 0.15); 
-            color:cyan; 
-            border: 1px solid rgba(255, 59, 48, 0.25);
-            padding: 12px; 
-            border-radius: 12px; 
-            margin-bottom: 20px; 
-            text-align: center; 
-            font-size: 14px;
-            font-weight: 500;
-            backdrop-filter: blur(10px);
-        }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      color: var(--rh-text-secondary);
+      margin-bottom: 0;
+    }
 
-        .footer { 
-            text-align: center; 
-            margin-top: 28px; 
-            color: var(--text-secondary); 
-            font-size: 12px; 
-            line-height: 1.6;
-        }
-    </style>
+    .checkbox-label input {
+      accent-color: var(--rh-red);
+      width: 15px;
+      height: 15px;
+    }
+
+    a {
+      color: #FF5454;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    a:hover {
+      color: #FF8585;
+      text-decoration: underline;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.8rem 1.25rem;
+      background-color: var(--rh-red);
+      color: #FFFFFF;
+      border: none;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--rh-red-hover);
+    }
+
+    .btn-sso {
+      width: 100%;
+      margin-top: 0.85rem;
+      padding: 0.75rem 1.25rem;
+      background-color: transparent;
+      color: var(--rh-text-primary);
+      border: 1px solid var(--rh-border);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn-sso:hover {
+      border-color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: var(--rh-text-secondary);
+      font-size: 0.8rem;
+      margin-top: 1.25rem;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid var(--rh-border);
+    }
+
+    .divider:not(:empty)::before {
+      margin-right: 0.75rem;
+    }
+
+    .divider:not(:empty)::after {
+      margin-left: 0.75rem;
+    }
+
+    .info-panel {
+      background-color: #121212;
+      border-left: 1px solid var(--rh-border);
+      padding: 3rem 2.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .info-panel::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 220px;
+      height: 220px;
+      border: 24px solid rgba(238, 0, 0, 0.12);
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+
+    .info-badge {
+      display: inline-block;
+      background-color: rgba(238, 0, 0, 0.15);
+      color: #FF5454;
+      border: 1px solid rgba(238, 0, 0, 0.4);
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.25rem 0.65rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+      width: fit-content;
+    }
+
+    .info-panel h2 {
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.3;
+      margin-bottom: 1rem;
+    }
+
+    .info-panel p {
+      color: var(--rh-text-secondary);
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .status-box {
+      background-color: #1B1B1B;
+      border: 1px solid var(--rh-border);
+      border-left: 3px solid var(--rh-red);
+      padding: 1rem;
+      font-size: 0.85rem;
+      color: var(--rh-text-secondary);
+    }
+
+    .status-box strong {
+      color: var(--rh-text-primary);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.8rem;
+      color: var(--rh-text-secondary);
+      margin-top: 2rem;
+    }
+
+    .footer-links a {
+      color: var(--rh-text-secondary);
+    }
+
+    .footer-links a:hover {
+      color: var(--rh-text-primary);
+    }
+
+    @media (max-width: 768px) {
+      .login-wrapper {
+        grid-template-columns: 1fr;
+      }
+      .info-panel {
+        border-left: none;
+        border-top: 1px solid var(--rh-border);
+      }
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="icon">🛡️</div>
-        <h1>sarabis Analyzer</h1>
-        <p class="subtitle">Remote System Security Diagnostics</p>
-        
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="error">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-        
-        <form method="POST">
-            <div class="form-group">
-                <label>Username</label>
-                <input type="text" name="username" placeholder="Enter username..." required autocomplete="off">
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" name="password" placeholder="Enter password..." required>
-            </div>
-            <button type="submit" class="btn">Sign In</button>
-        </form>
-        
-        <div class="footer">
-            <p style="color: rgba(255, 255, 255, 0.35);">Default access credentials: admin / admin</p>
-            <p style="margin-top: 4px;">v3.0 — Advanced Intelligence Engine</p>
+
+  <main class="login-wrapper">
+    <section class="login-form-section">
+      <div class="brand-header">
+        <div class="brand-mark">S</div>
+        <span class="brand-name">SARABIS ENTERPRISE</span>
+      </div>
+
+      <h1>Log in to your account</h1>
+      <p class="subtitle">Enter your credentials to access security assessment and infrastructure services.</p>
+
+      <form action="#" method="POST">
+        <div class="form-group">
+          <label for="username">Username or Email</label>
+          <input type="text" id="username" name="username" placeholder="jdoe@example.com" required autocomplete="username">
         </div>
-    </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="••••••••••••" required autocomplete="current-password">
+        </div>
+
+        <div class="form-options">
+          <label class="checkbox-label">
+            <input type="checkbox" name="remember">
+            Keep me logged in
+          </label>
+          <a href="#">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn-primary">Log in</button>
+
+        <div class="divider">OR</div>
+
+        <button type="button" class="btn-sso">Log in with Corporate SSO</button>
+      </form>
+    </section>
+
+    <aside class="info-panel">
+      <div>
+        <span class="info-badge">Production Environment</span>
+        <h2>Enterprise Security &amp; Compliance Console</h2>
+        <p>
+          Perform deep compliance audits, vulnerability assessments, and real-time SSH posture checks across your Linux and hybrid infrastructure.
+        </p>
+
+        <div class="status-box">
+          <strong>Security Notice</strong>
+          All login attempts are monitored and logged. Unauthorized access is strictly prohibited.
+        </div>
+      </div>
+
+      <div class="footer-links">
+<footer style="width:100%;box-sizing:border-box;padding:16px;text-align:center;font:12px/1.8 system-ui,sans-serif;color:#9a9aa4;border-top:1px solid #2c2c33">
+  Developed by <strong>KYGnus</strong> ·
+  <a style="color:#ff5260" href="mailto:kygnus.co@proton.me">kygnus.co@proton.me</a> ·
+  Website: <a style="color:#ff5260" href="https://kygnus.github.io" target="_blank" rel="noopener noreferrer">kygnus.github.io</a> ·
+  Repository: <a style="color:#ff5260" href="https://kygnus.de" target="_blank" rel="noopener noreferrer">kygnus.de</a>
+</footer>
+      </div>
+    </aside>
+  </main>
+
 </body>
 </html>
-

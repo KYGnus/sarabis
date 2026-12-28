@@ -1,374 +1,884 @@
 <!DOCTYPE html>
-<html dir="ltr" lang="en">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>sarabis Security Analyzer</title>
-    <style>
-        * { 
-            margin: 0; 
-            padding: 0; 
-            box-sizing: border-box; 
-        }
-        
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
-            /* Apple visionOS Spatial Background Setup */
-            background-image: 
-                linear-gradient(to bottom, rgba(16, 20, 30, 0.4) 0%, rgba(8, 10, 15, 0.75) 100%),
-                url('../static/Minimalist\ Desktop\ Wallpaper_20260514_160948_0000.png');
-            background-size: cover;
-            background-position: center center;
-            background-attachment: fixed;
-            background-repeat: no-repeat;
-            color: #ffffff;
-            min-height: 100vh;
-            padding-bottom: 40px;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarabis Security Analyzer — Enterprise Console</title>
 
-        /* visionOS Frosted Glass Header */
-        .header { 
-            background: rgba(255, 255, 255, 0.03); 
-            backdrop-filter: blur(25px) saturate(190%);
-            -webkit-backdrop-filter: blur(25px) saturate(190%);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 24px; 
-            text-align: center; 
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
-        }
+<style>
+:root {
+    --rh-black: #0f0f0f;
+    --rh-sidebar: #151515;
+    --rh-card: #1b1b1b;
+    --rh-card-hover: #242424;
+    --rh-input: #262626;
+    --rh-border: #3c3f42;
+    --rh-border-subtle: #2a2d30;
+    --rh-text: #ffffff;
+    --rh-muted: #b8bbbe;
+    --rh-red: #ee0000;
+    --rh-red-hover: #a30000;
+    --rh-red-light: #ff5454;
+    --rh-green-bright: #5ba352;
+}
 
-        .header h1 {
-            font-size: 24px;
-            font-weight: 600;
-            letter-spacing: -0.5px;
-            margin-bottom: 4px;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
-        }
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-        .header p {
-            font-size: 14px;
-            color: rgba(255, 255, 255, 0.65);
-        }
+body {
+    min-height: 100vh;
+    background-color: var(--rh-black);
+    color: var(--rh-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+}
 
-        .container { 
-            max-width: 70%; 
-            margin: 40px auto; 
-            padding: 0 20px; 
-        }
+button, input {
+    font: inherit;
+}
 
-        /* Glassmorphic Cards with Spatial Depth */
-        .card { 
-            background: rgba(255, 255, 255, 0.05); 
-            backdrop-filter: blur(35px) saturate(160%);
-            -webkit-backdrop-filter: blur(35px) saturate(160%);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 24px; 
-            padding: 30px; 
-            margin-bottom: 24px; 
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3), 
-                        inset 0 1px 1px rgba(255, 255, 255, 0.15);
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
-        }
+a {
+    text-decoration: none;
+    color: inherit;
+}
 
-        .card:hover {
-            transform: scale(1.015) translateY(-2px);
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.22);
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45), 
-                        inset 0 1px 2px rgba(255, 255, 255, 0.25);
-        }
+/* Application layout */
+.app {
+    display: flex;
+    min-height: 100vh;
+}
 
-        .card h2, .card h3 {
-            font-weight: 600;
-            letter-spacing: -0.3px;
-            margin-bottom: 15px;
-        }
+/* Enterprise Sidebar */
+.sidebar {
+    width: 220px;
+    min-width: 220px;
+    background-color: var(--rh-sidebar);
+    border-right: 1px solid var(--rh-border);
+    display: flex;
+    flex-direction: column;
+}
 
-        /* Vision Pro Pill-shaped Buttons */
-        .btn { 
-            display: inline-flex; 
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 14px 32px; 
-            font-size: 15px; 
-            font-weight: 600;
-            border-radius: 30px; 
-            cursor: pointer; 
-            text-decoration: none; 
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            border: none;
-        }
+.brand {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--rh-border);
+    border-top: 3px solid var(--rh-red);
+}
 
-        .btn-success { 
-            background: #ffffff; 
-            color: #000000; 
-            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.25);
-        }
+.brand-logo {
+    width: 26px;
+    height: 26px;
+    background-color: var(--rh-red);
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+}
 
-        .btn-success:hover { 
-            background: rgba(255, 255, 255, 0.9);
-            transform: scale(1.04);
-            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.4);
-        }
+.brand-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
 
-        /* Client-Side UI Trigger States */
-        .btn-loading {
-            background: rgba(255, 255, 255, 0.1) !important;
-            color: rgba(255, 255, 255, 0.5) !important;
-            border: 1px solid rgba(255, 255, 255, 0.1) !important;
-            box-shadow: none !important;
-            pointer-events: none;
-            cursor: not-allowed;
-        }
+.brand-name span {
+    color: var(--rh-red);
+}
 
-        /* Navigation Style */
-        .nav { 
-            display: flex; 
-            gap: 8px; 
-            justify-content: center; 
-            margin-top: 16px; 
-            flex-wrap: wrap; 
-        }
+.nav-section-label {
+    padding: 18px 18px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #8a8d90;
+}
 
-        .nav a { 
-            color: #ffffff; 
-            text-decoration: none; 
-            padding: 8px 18px; 
-            background: rgba(255, 255, 255, 0.05); 
-            border-radius: 20px; 
-            font-size: 14px;
-            font-weight: 500;
-            transition: all 0.2s ease;
-            border: 1px solid rgba(255, 255, 255, 0.03);
-        }
+.nav {
+    display: flex;
+    flex-direction: column;
+}
 
-        .nav a:hover { 
-            background: rgba(255, 255, 255, 0.15); 
-            transform: translateY(-1px);
-        }
+.nav a {
+    padding: 12px 18px;
+    color: var(--rh-muted);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    border-left: 3px solid transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
 
-        /* Grid Features Layout */
-        .features { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); 
-            gap: 16px; 
-            margin-top: 20px; 
-        }
+.nav a:hover {
+    background-color: #212427;
+    color: #ffffff;
+}
 
-        .feature { 
-            background: rgba(255, 255, 255, 0.03); 
-            padding: 20px; 
-            border-radius: 16px; 
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            transition: all 0.2s;
-        }
+.nav a.active {
+    background-color: #26292d;
+    color: #ffffff;
+    border-left-color: var(--rh-red);
+}
 
-        .feature:hover {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.15);
-            transform: translateY(-2px);
-        }
+.nav-icon {
+    font-size: 15px;
+    width: 18px;
+    text-align: center;
+    color: #8a8d90;
+}
 
-        .feature h3 { 
-            color: #ffffff; 
-            font-size: 15px; 
-            margin-bottom: 6px;
-        }
+.nav a.active .nav-icon,
+.nav a:hover .nav-icon {
+    color: var(--rh-red-light);
+}
 
-        .feature p { 
-            color: rgba(255, 255, 255, 0.55); 
-            font-size: 13px; 
-            line-height: 1.4;
-        }
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 16px;
+    border-top: 1px solid var(--rh-border-subtle);
+}
 
-        /* Alerts & Status Boxes */
-        .status { 
-            padding: 14px 24px; 
-            border-radius: 14px; 
-            margin: 20px 0; 
-            font-size: 14px;
-            font-weight: 500;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-        }
+.premium {
+    background-color: var(--rh-card);
+    border: 1px solid var(--rh-border);
+    border-left: 3px solid var(--rh-red);
+    padding: 12px;
+}
 
-        .status-running { background: rgba(255, 204, 0, 0.12); color: #ffcc00; border: 1px solid rgba(255, 204, 0, 0.25); }
-        .status-complete { background: rgba(52, 199, 89, 0.12); color: #34c759; border: 1px solid rgba(52, 199, 89, 0.25); }
-        .status-error { background: rgba(255, 59, 48, 0.12); color: #ff3b30; border: 1px solid rgba(255, 59, 48, 0.25); }
-        
-        .status-complete a {
-            color: #ffffff;
-            text-decoration: underline;
-            margin-left: 5px;
-        }
+.premium strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+}
 
-        /* Continuous Progress Ring (Server Side) */
-        .spinner {
-            width: 18px;
-            height: 18px;
-            border: 2px solid currentColor;
-            border-top-color: transparent;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
+.premium small {
+    display: block;
+    color: var(--rh-muted);
+    font-size: 11px;
+    line-height: 1.5;
+    margin-top: 4px;
+}
 
-        /* Instant Initializer Ring (Client Side Layout) */
-        .spatial-loader {
-            display: none; /* Hidden by default */
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255, 255, 255, 0.2);
-            border-radius: 50%;
-            border-top-color: #8b5cf6; /* visionOS Aurora Violet Purple Accent */
-            animation: spin 0.8s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-        }
+/* Main area */
+.main {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background-color: var(--rh-black);
+    background-image: radial-gradient(circle at 80% 10%, rgba(238, 0, 0, 0.08) 0%, transparent 45%);
+}
 
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+.topbar {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    background-color: var(--rh-sidebar);
+    border-bottom: 1px solid var(--rh-border);
+}
 
-        /* Tables mimicking floating sheets */
-        table { 
-            width: 100%; 
-            border-collapse: collapse; 
-            margin-top: 15px; 
-        }
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--rh-muted);
+}
 
-        td { 
-            padding: 14px; 
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06); 
-            font-size: 14px;
-        }
+.breadcrumb span.env-badge {
+    background-color: rgba(238, 0, 0, 0.15);
+    color: var(--rh-red-light);
+    border: 1px solid rgba(238, 0, 0, 0.4);
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
 
-        tr:last-child td {
-            border-bottom: none;
-        }
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
 
-        td strong {
-            color: rgba(255, 255, 255, 0.65);
-            font-weight: 500;
-        }
+.topbar-actions a {
+    color: var(--rh-muted);
+    font-size: 13px;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.15s ease;
+}
 
-        /* Notification Banners */
-        .flash-success, .flash-error, .flash-warning { 
-            padding: 16px; 
-            border-radius: 14px; 
-            margin-bottom: 20px; 
-            font-size: 14px;
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-        }
-        .flash-success { background: rgba(52, 199, 89, 0.12); color: #34c759; border: 1px solid rgba(52, 199, 89, 0.2); }
-        .flash-error { background: rgba(255, 59, 48, 0.12); color: #ff3b30; border: 1px solid rgba(255, 59, 48, 0.2); }
-        .flash-warning { background: rgba(255, 204, 0, 0.12); color: #ffcc00; border: 1px solid rgba(255, 204, 0, 0.2); }
+.topbar-actions a:hover {
+    color: #ffffff;
+    background-color: #26292d;
+    border-color: var(--rh-border);
+}
 
-        .footer-card {
-            text-align: center; 
-            color: rgba(255, 255, 255, 0.45); 
-            font-size: 13px;
-            line-height: 1.5;
-            background: rgba(0, 0, 0, 0.2);
-        }
-    </style>
+/* Main hero workspace */
+.hero {
+    flex: 1;
+    min-height: 430px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 36px 24px 24px;
+}
+
+.hero h1 {
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 500;
+    letter-spacing: -0.4px;
+}
+
+.hero-description {
+    max-width: 520px;
+    color: var(--rh-muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin-top: 8px;
+}
+
+/* Power / Scan trigger */
+.scan-wrapper {
+    margin: 30px 0 24px;
+    position: relative;
+    width: 156px;
+    height: 156px;
+    display: grid;
+    place-items: center;
+}
+
+.scan-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--rh-border);
+    transition: 0.3s ease;
+}
+
+.scan-ring::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: var(--rh-red);
+    border-right-color: rgba(238, 0, 0, 0.35);
+    transform: rotate(-35deg);
+    transition: 0.3s ease;
+}
+
+.scan-ring::after {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--rh-border-subtle);
+}
+
+.power-button {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border: 1px solid var(--rh-border);
+    background-color: var(--rh-card);
+    color: #ffffff;
+    font-size: 46px;
+    font-weight: 300;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    transition: 0.2s ease;
+}
+
+.power-button:hover {
+    border-color: var(--rh-red);
+    background-color: #222222;
+    color: var(--rh-red-light);
+}
+
+.power-button:disabled {
+    opacity: 0.85;
+    cursor: wait;
+}
+
+.power-button:focus-visible {
+    outline: 2px solid var(--rh-red);
+    outline-offset: 4px;
+}
+
+.on .scan-ring {
+    border-color: rgba(238, 0, 0, 0.45);
+    box-shadow: 0 0 25px rgba(238, 0, 0, 0.2);
+}
+
+.on .scan-ring::before {
+    animation: spin 1.2s linear infinite;
+    border-top-color: var(--rh-red);
+    border-right-color: var(--rh-red-light);
+}
+
+.on .power-button {
+    border-color: var(--rh-red);
+    color: var(--rh-red);
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Primary PatternFly CTA button */
+.start-button {
+    min-width: 190px;
+    padding: 11px 24px;
+    color: #ffffff;
+    background-color: var(--rh-red);
+    border: 1px solid var(--rh-red);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.start-button:hover {
+    background-color: var(--rh-red-hover);
+    border-color: var(--rh-red-hover);
+}
+
+.start-button:disabled {
+    background-color: #3c3f42;
+    border-color: #3c3f42;
+    color: var(--rh-muted);
+    cursor: wait;
+}
+
+/* Progress bar */
+.progress-area {
+    width: min(380px, 92%);
+    margin-top: 20px;
+}
+
+.progress-track {
+    height: 6px;
+    background-color: #26292d;
+    border: 1px solid var(--rh-border);
+    overflow: hidden;
+}
+
+#fill {
+    width: 0;
+    height: 100%;
+    background-color: var(--rh-red);
+    transition: width 0.35s ease;
+}
+
+.scan-info {
+    display: flex;
+    justify-content: space-between;
+    color: var(--rh-muted);
+    font-size: 11.5px;
+    margin-top: 8px;
+}
+
+#status {
+    color: #d2d2d2;
+}
+
+#pct {
+    font-weight: 700;
+    color: #ffffff;
+}
+
+/* Bottom PatternFly Cards */
+.bottom-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 0 24px 24px;
+}
+
+.info-card {
+    min-height: 115px;
+    border: 1px solid var(--rh-border);
+    border-top: 2px solid var(--rh-border);
+    padding: 18px;
+    background-color: var(--rh-card);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.info-card:hover {
+    background-color: var(--rh-card-hover);
+    border-top-color: var(--rh-red);
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #ffffff;
+}
+
+.card-icon {
+    color: var(--rh-red);
+    font-size: 15px;
+}
+
+.card-description {
+    font-size: 12px;
+    color: var(--rh-muted);
+    line-height: 1.6;
+}
+
+.card-description a {
+    color: var(--rh-red-light);
+    font-weight: 500;
+}
+
+.card-description a:hover {
+    text-decoration: underline;
+}
+
+.status-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #d2d2d2;
+    margin: 7px 0;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--rh-green-bright);
+}
+
+/* Target settings drawer/modal */
+.settings-panel {
+    display: none;
+    position: fixed;
+    right: 24px;
+    top: 64px;
+    width: min(380px, calc(100vw - 32px));
+    z-index: 30;
+    background-color: var(--rh-card);
+    border: 1px solid var(--rh-border);
+    border-top: 3px solid var(--rh-red);
+    padding: 22px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+}
+
+.settings-panel.open {
+    display: block;
+}
+
+.settings-panel h3 {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rh-border-subtle);
+}
+
+.field {
+    margin-bottom: 14px;
+}
+
+.field label {
+    display: block;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.field input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    background-color: var(--rh-input);
+    border: 1px solid var(--rh-border);
+    border-bottom: 2px solid #6a6e73;
+    color: #ffffff;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.field input:focus {
+    background-color: #2e2e2e;
+    border-bottom-color: var(--rh-red);
+}
+
+.settings-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rh-border-subtle);
+}
+
+.settings-actions button {
+    padding: 8px 16px;
+    border: 1px solid var(--rh-border);
+    background-color: transparent;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.settings-actions button:hover {
+    border-color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.settings-actions .save {
+    background-color: var(--rh-red);
+    border-color: var(--rh-red);
+}
+
+.settings-actions .save:hover {
+    background-color: var(--rh-red-hover);
+    border-color: var(--rh-red-hover);
+}
+
+/* Responsive */
+@media(max-width: 820px) {
+    .sidebar {
+        width: 60px;
+        min-width: 60px;
+    }
+
+    .brand {
+        justify-content: center;
+        padding: 0;
+    }
+
+    .brand-name,
+    .nav-section-label,
+    .nav a span:last-child,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .nav a {
+        justify-content: center;
+        padding: 14px 0;
+    }
+
+    .bottom-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
 </head>
+
 <body>
-    <div class="header">
-        <h1>🛡️ sarabis Security Analyzer</h1>
-        <p>Remote System Security Analysis Dashboard</p>
-        <div class="nav">
-            <a href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
-            <a href="{{ url_for('view_report') }}">📊 Active Report</a>
-            <a href="{{ url_for('list_reports') }}">📁 Saved Reports</a>
-            <a href="{{ url_for('logout') }}">🚪 Sign Out</a>
-        </div>
+
+<div class="app">
+
+    <!-- Main application -->
+    <main class="main" id="app">
+
+        <header class="topbar">
+            <div class="breadcrumb">
+                <span class="env-badge">Enterprise Console</span>
+                <span>/</span>
+                <span>Security Assessment</span>
+            </div>
+
+            <div class="topbar-actions">
+                <a href="{{ url_for('view_report') }}" title="Latest report">&#9636; Latest Report</a>
+                <a href="{{ url_for('list_reports') }}">&#9636; Saved Reports</a>
+                <a href="#" id="settings-top" title="Target Configuration">&#9881; Configure</a>
+                <a href="{{ url_for('logout') }}" title="Sign out">&#8599; Sign Out</a>
+            </div>
+        </header>
+
+        <section class="hero">
+
+            <h1 id="title">Sarabis Security Analyzer</h1>
+
+            <p class="hero-description" id="description">
+                Perform an automated deep compliance and vulnerability assessment across your target Linux or Windows infrastructure.
+            </p>
+
+            <div class="scan-wrapper">
+                <div class="scan-ring"></div>
+                <button class="power-button" id="power" aria-label="Start full security scan">
+                    &#9211;
+                </button>
+            </div>
+
+            <button class="start-button" id="start">
+                START FULL SCAN
+            </button>
+
+            <div class="progress-area">
+                <div class="progress-track">
+                    <div id="fill"></div>
+                </div>
+
+                <div class="scan-info">
+                    <span id="status" aria-live="polite">
+                        Ready to protect your infrastructure
+                    </span>
+                    <span id="pct">0%</span>
+                </div>
+            </div>
+
+        </section>
+
+
+    </main>
+
+</div>
+
+<!-- Target configuration drawer -->
+<div class="settings-panel" id="settings-panel">
+
+    <h3>Target Host Configuration</h3>
+
+    <div class="field">
+        <label for="host">Target Host / IP Address</label>
+        <input id="host" value="{{ config.SSH_HOST }}" placeholder="192.168.1.100">
     </div>
 
-    <div class="container">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="flash-{{ category }}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-
-        <div class="card" style="text-align: center;">
-            <h2>System Security Evaluation</h2>
-            <p style="color: rgba(255, 255, 255, 0.6); margin: 10px 0 20px 0;">This module inspects the connected infrastructure for vulnerabilities, malicious assets, and systemic configurations.</p>
-            
-            <div id="statusContainer">
-                {% if session.get('analysis_status') == 'running' %}
-                    <div><div class="status status-running"><div class="spinner"></div> Active scanning procedures are processing...</div></div>
-                {% elif session.get('analysis_status') == 'complete' %}
-                    <div><div class="status status-complete">✅ Scan completed! <a href="{{ url_for('view_report') }}">View Report</a></div></div>
-                {% elif session.get('analysis_status') == 'error' %}
-                    <div><div class="status status-error">❌ An error occurred during runtime analysis</div></div>
-                {% endif %}
-            </div>
-            
-            <div style="margin-top: 10px;">
-                <a href="{{ url_for('run_analysis') }}" id="scanButton" class="btn btn-success" onclick="triggerScanLoading(this)">
-                    <div class="spatial-loader" id="btnLoader"></div>
-                    <span id="btnText">🚀 Initialize Comprehensive Scan</span>
-                </a>
-            </div>
-        </div>
-
-        <div class="card">
-            <h3>📋 Diagnostic Capabilities</h3>
-            <div class="features">
-                <div class="feature"><h3>🔍 Vulnerabilities (CVE)</h3><p>Cross-references live system assets against real-time global threat matrices.</p></div>
-                <div class="feature"><h3>🌐 Open Ports</h3><p>Maps active ingress vectors and generates associated environmental risk matrices.</p></div>
-                <div class="feature"><h3>⚙️ Core Services</h3><p>Evaluates processes and daemons using deep behavioral IOC blueprints.</p></div>
-                <div class="feature"><h3>🧩 Active Processes</h3><p>Monitors runtime architecture anomalies for resource exhaustion vectors.</p></div>
-                <div class="feature"><h3>🧠 Kernel Modules</h3><p>Scans the low-level operating system layers for potential rootkit hooks.</p></div>
-                <div class="feature"><h3>📦 Package Auditing</h3><p>Validates installed binary configurations via global Threat Intelligence networks.</p></div>
-                <div class="feature"><h3>👤 Identity Access</h3><p>Inspects provisioned privileges, user directory assignments, and permission roles.</p></div>
-                <div class="feature"><h3>🛡️ Hardening Diagnostics</h3><p>Assesses the physical-virtual state boundary to optimize defensive integrity.</p></div>
-            </div>
-        </div>
-
-        <div class="card">
-            <h3>📊 Connected Node Information</h3>
-            <table>
-                <tr><td><strong>Remote Host:</strong></td><td>{{ config.SSH_HOST }}</td></tr>
-                <tr><td><strong>Target Port:</strong></td><td>{{ config.SSH_PORT }}</td></tr>
-                <tr><td><strong>Session Identity:</strong></td><td>{{ config.SSH_USERNAME }}</td></tr>
-            </table>
-        </div>
-
-        <div class="card footer-card">
-            <p>⚠️ Operational Notice: This agent acts exclusively as a non-intrusive diagnostic tool. It will modify no state parameters on target machinery.</p>
-            <p style="margin-top: 6px; color: rgba(255, 255, 255, 0.25);">v3.0 — sarabis Advanced Defensive Architecture</p>
-        </div>
+    <div class="field">
+        <label for="port">SSH Port</label>
+        <input id="port" type="number" value="{{ config.SSH_PORT }}">
     </div>
 
-    <script>
-        function triggerScanLoading(buttonElement) {
-            // 1. Target sub elements inside our anchor node
-            const textNode = document.getElementById('btnText');
-            const loaderNode = document.getElementById('btnLoader');
-            const statusContainer = document.getElementById('statusContainer');
+    <div class="field">
+        <label for="username">SSH Username</label>
+        <input id="username" value="{{ config.SSH_USERNAME }}" autocomplete="username">
+    </div>
 
-            // 2. Add structural styling to indicate lock state
-            buttonElement.classList.add('btn-loading');
-            
-            // 3. Swap text contexts and unlock the hidden animated loader
-            textNode.innerText = "Configuring Nodes & Starting Scan...";
-            loaderNode.style.display = "inline-block";
+    <div class="field">
+        <label for="password">SSH Password</label>
+        <input id="password" type="password" placeholder="Enter SSH password" autocomplete="current-password">
+    </div>
 
-            // 4. Inject an immediate notification banner inside the interface panel
-            statusContainer.innerHTML = '<div><div class="status status-running"><div class="spinner"></div> Contacting remote node via SSH...</div></div>';
+    <div class="settings-actions">
+        <button id="close-settings">Cancel</button>
+        <button class="save" id="save-settings">Apply Settings</button>
+    </div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const app = $('app');
+const power = $('power');
+const start = $('start');
+const settings = $('settings-panel');
+
+let pollingTimer = null;
+let scanning = false;
+
+function toggleSettings(e) {
+    if (e) e.preventDefault();
+    settings.classList.toggle('open');
+}
+
+$('settings-top').addEventListener('click', toggleSettings);
+
+$('close-settings').onclick = () => {
+    settings.classList.remove('open');
+};
+
+$('save-settings').onclick = () => {
+    settings.classList.remove('open');
+};
+
+function logStatus(message) {
+    $('status').textContent = message;
+}
+
+function stop(title, message, completed = false) {
+    scanning = false;
+    app.classList.remove('on');
+
+    $('title').textContent = title;
+    logStatus(message);
+
+    start.disabled = false;
+    power.disabled = false;
+
+    start.textContent = completed
+        ? 'SCAN COMPLETED'
+        : 'START FULL SCAN';
+}
+
+async function poll(id, last) {
+    try {
+        const response = await fetch('/scan/' + encodeURIComponent(id));
+
+        if (!response.ok) {
+            throw new Error('Scan status unavailable');
         }
-    </script>
+
+        const j = await response.json();
+
+        if (j.error) {
+            return stop('Scan failed', j.error);
+        }
+
+        const pct = Math.max(0, Math.min(100, Number(j.pct) || 0));
+
+        $('pct').textContent = pct + '%';
+        $('fill').style.width = pct + '%';
+
+        logStatus(j.step || 'Analyzing infrastructure...');
+
+        if (j.os) {
+            $('title').textContent = 'Analyzing ' +
+                (j.os === 'Linux' ? 'Linux Server' : j.os);
+        }
+
+        if (j.report) {
+            $('fill').style.width = '100%';
+            $('pct').textContent = '100%';
+
+            $('title').textContent = 'Security assessment completed';
+            logStatus('Opening security report...');
+
+            scanning = false;
+
+            location.href = '/report/' + encodeURIComponent(j.report);
+            return;
+        }
+
+        pollingTimer = setTimeout(
+            () => poll(id, j.step),
+            1000
+        );
+
+    } catch (e) {
+        stop(
+            'Connection interrupted',
+            'Unable to retrieve scan status. Check your saved reports.'
+        );
+    }
+}
+
+async function startScan() {
+    if (scanning) return;
+
+    const host = $('host').value.trim();
+    const username = $('username').value.trim();
+    const port = Number($('port').value);
+
+    if (!host || !username ||
+        !Number.isInteger(port) ||
+        port < 1 || port > 65535) {
+
+        settings.classList.add('open');
+        logStatus('Please configure a valid target and SSH credentials.');
+        return;
+    }
+
+    scanning = true;
+
+    if (pollingTimer) {
+        clearTimeout(pollingTimer);
+        pollingTimer = null;
+    }
+
+    app.classList.add('on');
+
+    start.disabled = true;
+    power.disabled = true;
+
+    start.textContent = 'SCANNING...';
+
+    $('title').textContent = 'Initializing security scan';
+    $('description').textContent =
+        'Sarabis is analyzing your infrastructure. Please wait.';
+
+    $('pct').textContent = '0%';
+    $('fill').style.width = '0%';
+
+    logStatus('Connecting to target infrastructure...');
+
+    try {
+        const response = await fetch('/scan?mode=deep', {
+            method: 'POST',
+            headers: {
+                'X-Scan': '1',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                host,
+                port,
+                username,
+                password: $('password').value
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.id) {
+            poll(result.id, '');
+        } else {
+            stop(
+                'Unable to start scan',
+                result.error || 'The server rejected the scan request.'
+            );
+        }
+
+    } catch (e) {
+        stop(
+            'Connection failed',
+            'Unable to contact Sarabis. Please sign in and retry.'
+        );
+    }
+}
+
+start.addEventListener('click', startScan);
+power.addEventListener('click', startScan);
+</script>
+
+{% include 'developer.html' %}
 </body>
 </html>

@@ -1,294 +1,52 @@
 <!DOCTYPE html>
-<html dir="ltr" lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Previous Reports - sarabis</title>
-    <style>
-        /* Define Vision Pro System Variables */
-        :root {
-            --glass-background: rgba(255, 255, 255, 0.1);
-            --glass-border: rgba(255, 255, 255, 0.15);
-            --glass-blur: blur(20px);
-            
-            --text-primary: #ffffff;
-            --text-secondary: rgba(255, 255, 255, 0.7);
-            
-            --active-glow: 0 0 15px rgba(100, 210, 255, 0.5);
-            
-            --system-blue: #0A84FF;
-            --system-grey: rgba(255, 255, 255, 0.2);
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
-            background-image: 
-                linear-gradient(to bottom, rgba(16, 20, 30, 0.4) 0%, rgba(8, 10, 15, 0.75) 100%),
-                url('../static/Minimalist\ Desktop\ Wallpaper_20260514_160948_0000.png');
-            background-size: cover;
-            background-position: center center;
-            background-attachment: fixed;
-            background-repeat: no-repeat;
-            color: var(--text-primary);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        /* The main "spatial" app window */
-        .window-container {
-            width: 100%;
-            max-width: 70%;
-            background: var(--glass-background);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            border: 1px solid var(--glass-border);
-            border-radius: 30px;
-            padding: 30px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-            position: relative;
-        }
-
-        /* Window controls (decorative for web) */
-        .window-container::after {
-            content: '';
-            position: absolute;
-            bottom: -20px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 120px;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.5);
-            border-radius: 2px;
-        }
-
-        /* Header Style */
-        .header { 
-            display: flex;
-            align-items: center;
-            margin-bottom: 25px;
-        }
-        
-        .header h1 { 
-            font-size: 28px; 
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        /* Nav Pill Bar */
-        .nav { 
-            display: flex; 
-            gap: 10px; 
-            justify-content: center; 
-            margin-bottom: 25px; 
-            padding: 5px;
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 20px;
-            width: fit-content;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .nav a { 
-            color: var(--text-primary); 
-            text-decoration: none; 
-            padding: 10px 20px; 
-            background: rgba(255, 255, 255, 0.05); 
-            border-radius: 15px; 
-            font-size: 15px;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: background 0.2s, box-shadow 0.2s;
-        }
-
-        .nav a:hover { 
-            background: rgba(255, 255, 255, 0.15); 
-        }
-        
-        /* Active nav item glow effect */
-        .nav a.active {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(100, 210, 255, 0.3);
-            box-shadow: var(--active-glow);
-        }
-
-        /* Main Content Container (Card removed, direct window styling) */
-        .container { 
-            margin-top: 20px; 
-        }
-
-        /* Table Style */
-        table { 
-            width: 100%; 
-            border-collapse: separate; 
-            border-spacing: 0 8px; /* space between rows */
-        }
-
-        th, td { 
-            padding: 18px; 
-            text-align: left; /* LTR */
-            font-size: 15px;
-        }
-
-        th { 
-            background: rgba(255, 255, 255, 0.03); 
-            color: var(--text-secondary);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 13px;
-        }
-        
-        /* Round th corners */
-        th:first-child { border-radius: 10px 0 0 10px; }
-        th:last-child { border-radius: 0 10px 10px 0; }
-
-        /* Row styling (slight lift) */
-        tr td {
-            background: rgba(255, 255, 255, 0.03);
-            border-top: 1px solid transparent;
-            border-bottom: 1px solid transparent;
-        }
-        
-        /* Round row corners */
-        tr td:first-child { border-radius: 12px 0 0 12px; border-left: 1px solid transparent;}
-        tr td:last-child { border-radius: 0 12px 12px 0; border-right: 1px solid transparent;}
-
-        /* Hover effect mimicking gaze/selection */
-        tr:not(.table-header):hover td { 
-            background: rgba(255, 255, 255, 0.07); 
-            border-color: var(--glass-border);
-            cursor: pointer;
-        }
-        
-        code {
-            font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, Courier, monospace;
-            color: #ff9f43; /* slightly contrasting color for IDs */
-        }
-
-        /* Buttons Styling (Pills) */
-        .actions-cell {
-            display: flex;
-            gap: 10px;
-        }
-        
-        .btn { 
-            display: inline-flex; 
-            align-items: center;
-            gap: 6px;
-            padding: 10px 18px; 
-            border-radius: 12px; 
-            text-decoration: none; 
-            font-size: 14px; 
-            font-weight: 600;
-            transition: transform 0.1s, opacity 0.2s;
-        }
-        
-        .btn:active {
-            transform: scale(0.97);
-        }
-
-        /* System Blue "View Report" */
-        .btn-view { 
-            background-color: var(--system-blue); 
-            color: white; 
-        }
-        
-        /* Grey/Subtle "Download JSON" */
-        .btn-download { 
-            background-color: var(--system-grey); 
-            color: white;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-        
-        .btn:hover { opacity: 0.9; }
-
-        /* Empty State */
-        .empty { 
-            text-align: center; 
-            color: var(--text-secondary); 
-            padding: 60px 40px; 
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 20px;
-            border: 1px dashed var(--glass-border);
-        }
-        
-        .empty-icon {
-            font-size: 48px;
-            margin-bottom: 20px;
-            display: block;
-        }
-
-        /* Footer */
-        .footer { 
-            text-align: center; 
-            color: var(--text-secondary); 
-            margin-top: 30px; 
-            font-size: 13px;
-        }
-    </style>
-</head>
-<body>
-    <div class="window-container">
-        <div class="header">
-            <h1>📁 Previous Reports</h1>
-        </div>
-        
-        <div class="nav">
-            <a href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
-            <a href="{{ url_for('view_report') }}">📊 Active Report</a>
-            <a href="{{ url_for('list_reports') }}" class="active">📁 Previous Reports</a>
-            <a href="{{ url_for('logout') }}">🚪 Sign Out</a>
-        </div>
-
-        <div class="container">
-            {% if reports %}
-            <table>
-                <tr class="table-header">
-                    <th>Report ID</th>
-                    <th>Analysis Date</th>
-                    <th>Report Size</th>
-                    <th>Actions</th>
-                </tr>
-                {% for report in reports %}
-                <tr>
-                    <td><code>Code: {{ report.id }}</code></td>
-                    <td>{{ report.date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
-                    <td>{{ (report.size / 1024)|round(1) }} KB</td>
-                    <td class="actions-cell">
-                        <a href="{{ url_for('view_report_by_id', report_id=report.id) }}" class="btn btn-view">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-                            View Report
-                        </a>
-                        <a href="{{ url_for('export_report', report_id=report.id) }}" class="btn btn-download">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                            Download JSON
-                        </a>
-                    </td>
-                </tr>
-                {% endfor %}
-            </table>
-            {% else %}
-            <div class="empty">
-                <span class="empty-icon">📭</span>
-                <p>No reports found.</p>
-                <p style="margin-top: 10px; margin-bottom: 20px; font-size: 14px;">To generate a new report, run an analysis from the dashboard.</p>
-                <a href="{{ url_for('dashboard') }}" class="btn btn-view">Return to Dashboard</a>
-            </div>
-            {% endif %}
-        </div>
-
-        <div class="footer">
-            <p>sarabis Security Analyzer - Version 3.0</p>
-        </div>
-    </div>
-</body>
-</html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saved Reports | Sarabis</title>
+<style>
+:root{--bg:#111114;--panel:#1b1b20;--border:#2c2c33;--text:#f5f5f7;--muted:#9a9aa4;--accent:#ff5260}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.6 "Segoe UI",system-ui,sans-serif}a{color:inherit;text-decoration:none}
+nav{display:flex;gap:22px;padding:14px 24px;border-bottom:1px solid var(--border);color:var(--muted);flex-wrap:wrap}nav b{margin-right:auto;color:var(--text)}
+main{max-width:980px;margin:auto;padding:32px 20px}h1{font-size:28px;font-weight:600}h2{font-size:15px;margin-bottom:16px}.muted{color:var(--muted)}
+section{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin-top:18px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.chart{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.donut{width:130px;height:130px;border-radius:50%;display:grid;place-items:center}
+.donut b{width:88px;height:88px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:22px}
+.legend{list-style:none}.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:8px}
+input{width:100%;font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 12px;margin-bottom:8px}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--border);white-space:nowrap}th{color:var(--muted);font-weight:500}
+td a{color:var(--accent);margin-right:14px}a:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
+</style></head><body>
+{% macro donut(items, total) -%}
+{% set ns = namespace(at=0, stops=[]) %}
+{% for name, value, color in items if total %}{% set end = ns.at + value * 100 / total %}{% set ns.stops = ns.stops + [color ~ ' ' ~ ns.at ~ '% ' ~ end ~ '%'] %}{% set ns.at = end %}{% endfor %}
+<div class="chart"><div class="donut" aria-hidden="true" style="background:{% if total %}conic-gradient({{ ns.stops|join(',') }}){% else %}#3a3a43{% endif %}"><b>{{ total }}</b></div>
+<ul class="legend">{% for name, value, color in items %}<li><i style="background:{{ color }}"></i>{{ name }}: {{ value }}</li>{% endfor %}</ul></div>
+{%- endmacro %}
+<nav><b>Sarabis</b><a href="{{ url_for('dashboard') }}">Home</a><a href="{{ url_for('view_report') }}">Latest report</a><a href="{{ url_for('logout') }}">Sign out</a></nav>
+<main>
+<h1>Saved reports</h1>
+{% if reports %}
+{% set colors = {'Critical issues found':'#ff5260','Needs attention':'#ff9b55','Incomplete scan':'#f5c451','No serious issues detected':'#39d99a','Unreadable':'#929eaf'} %}
+{% set results = [] %}{% for name, rows in reports|groupby('verdict') %}{% set _ = results.append((name, rows|length, colors.get(name, '#929eaf'))) %}{% endfor %}
+{% set targets = [] %}{% set palette = ['#5aa9ff','#b48cff','#4cc9f0','#39d99a','#f5c451','#ff9b55','#929eaf'] %}
+{% for name, rows in reports|groupby('target') %}{% set _ = targets.append((name, rows|length, palette[loop.index0 % 7])) %}{% endfor %}
+<div class="charts">
+<section><h2>Scans by result</h2>{{ donut(results, reports|length) }}</section>
+<section><h2>Scans by target</h2>{{ donut(targets, reports|length) }}</section>
+</div>
+<section>
+<input id="find" type="search" placeholder="Filter by target, result or date" aria-label="Filter reports">
+<div class="wrap"><table><thead><tr><th>Scanned on</th><th>Target</th><th>Result</th><th>Critical</th><th>High</th><th>Actions</th></tr></thead><tbody>
+{% for r in reports %}<tr><td title="Report {{ r.id }}">{{ r.date.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ r.target }}</td>
+<td><span style="color:{{ colors.get(r.verdict, '#929eaf') }}">●</span> {{ r.verdict }}</td><td>{{ r.counts.get('Critical', '–') }}</td><td>{{ r.counts.get('High', '–') }}</td>
+<td><a href="{{ url_for('view_report_by_id', report_id=r.id) }}">Open</a><a href="{{ url_for('export_report', report_id=r.id) }}">JSON</a></td></tr>{% endfor %}
+</tbody></table></div>
+<p class="muted" id="none" hidden>No matching reports.</p>
+</section>
+{% else %}<section><p class="muted">No saved reports yet. <a style="color:var(--accent)" href="{{ url_for('dashboard') }}">Run your first scan</a>.</p></section>{% endif %}
+</main>
+<script>
+const find=document.getElementById('find');
+if(find) find.oninput=()=>{let n=0;document.querySelectorAll('tbody tr').forEach(r=>{r.hidden=!r.textContent.toLowerCase().includes(find.value.trim().toLowerCase());if(!r.hidden)n++});document.getElementById('none').hidden=n>0};
+</script>{% include 'developer.html' %}
+</body></html>
