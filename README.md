@@ -8,12 +8,6 @@
   <img src="./images/sarabis3.png" width="30%" alt="Process Monitoring"/>
   <br/>
   <img src="./images/sarabis4.png" width="30%" alt="Network Analysis"/>
-  <img src="./images/sarabis5.png" width="30%" alt="Log Management"/>
-  <img src="./images/sarabis6.png" width="30%" alt="Service Analysis"/>
-  <br/>
-  <img src="./images/sarabis7.png" width="30%" alt="Hardening Checks"/>
-  <img src="./images/sarabis8.png" width="30%" alt="Kernel Analysis"/>
-  <img src="./images/sarabis9.png" width="30%" alt="Reports"/>
 </div>
 
 ## 🚀 Overview
